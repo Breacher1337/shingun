@@ -79,7 +79,7 @@ function usage(code = 1) {
 Usage:
   bin/bench.mjs <manifest.json> [--out DIR] [--concurrency N] [--filter SUBSTR]
 
-Outputs (under --out, default ./bench-out/<name>-<timestamp>):
+Outputs (under --out, default ./benchmark/bench-out-<name>-<timestamp>):
   events/<variant>__<challenge>.jsonl  raw event stream per run
   results.csv                          one row per run
   summary.md                           variant comparison table
@@ -324,7 +324,7 @@ async function main() {
     path.resolve(cwd, manifest.baseConfigFile ?? 'config.json'), 'utf8'));
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const out = path.resolve(typeof args.out === 'string' ? args.out : path.join('.', `bench-out-${manifest.name ?? 'pilot'}-${stamp}`));
+  const out = path.resolve(typeof args.out === 'string' ? args.out : path.join('.', 'benchmark', `bench-out-${manifest.name ?? 'pilot'}-${stamp}`));
   const eventsDir = path.join(out, 'events');
   await fs.mkdir(eventsDir, { recursive: true });
 

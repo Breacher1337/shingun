@@ -5,21 +5,26 @@ import path from 'node:path';
  * Post-mortem writer: plain markdown, written when a swarm ends
  * (solved/stopped/capped).
  */
+/** Escape a value for a markdown table cell without dropping content:
+ *  pipes would break the column layout, raw newlines would break the row. */
+function cell(value) {
+  return String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
+
 export function renderPostmortem({ swarm, challenge, events, workers, flags, deadStrategies = [] }) {
   const attempts = workers.map((w) => {
     const status = w.lastStatus ?? 'finished';
-    const key = String(w.keyFinding ?? '').replace(/\n/g, ' ').slice(0, 120);
+    const key = cell(w.keyFinding);
     return '| ' + [w.id, w.persona, w.steps ?? 0, (w.tokensIn ?? 0) + '/' + (w.tokensOut ?? 0), status, key].join(' | ') + ' |';
   }).join('\n');
 
   const timeline = events
     .filter((e) => ['swarm.update', 'flag.found', 'worker.spawn', 'worker.pruned', 'budget.capped', 'admission.blocked'].includes(e.type))
-    .slice(0, 30)
-    .map((e) => '| ' + [e.t, e.type, e.worker ?? '-', JSON.stringify(e.data).slice(0, 140)].join(' | ') + ' |')
+    .map((e) => '| ' + [e.t, e.type, e.worker ?? '-', cell(JSON.stringify(e.data))].join(' | ') + ' |')
     .join('\n');
 
   const flagRows = flags.map((f) =>
-    '| ' + [f.workerId, f.flag, f.formatMatch, String(f.reasoning ?? '').replace(/\n/g, ' ').slice(0, 160)].join(' | ') + ' |'
+    '| ' + [f.workerId, f.flag, f.formatMatch, cell(f.reasoning)].join(' | ') + ' |'
   ).join('\n');
 
   const dead = deadStrategies.length

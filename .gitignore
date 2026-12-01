@@ -25,4 +25,5 @@ gradle-5.6.4-bin.zip
 .venv/
 
 # bench run artifacts (events, results, summary stay on disk, untracked)
+benchmark/
 bench-out*/

@@ -135,7 +135,7 @@ transcript check.
 
 All seven slugs, A-swarm and B-solo, same fairness rules. Optional
 C-model arm for model comparison. Read results from
-`bench-out/<name>/results.csv` + `summary.md`.
+`benchmark/bench-out-<name>-<timestamp>/results.csv` + `summary.md`.
 
 **Decision rules (defaults chosen from data, not vibes):**
 
@@ -178,10 +178,10 @@ curl -s http://127.0.0.1:8000/api/challenges | head -c 300   # sanity
 # the run
 cd ~/dev/shingun
 export MISTRAL_API_KEY=...    # key lives in the env, never in a file
-node bin/bench.mjs bench.pilot.json --out bench-out/pilot --concurrency 1
+node bin/bench.mjs bench.pilot.json --concurrency 1   # writes benchmark/bench-out-pilot-<timestamp>/
 
 # the read-out
-cat bench-out/pilot/summary.md && column -s, -t < bench-out/pilot/results.csv
+cat benchmark/bench-out-pilot-*/summary.md && column -s, -t < benchmark/bench-out-pilot-*/results.csv
 ```
 
 Cost model (mistral-large-latest, $0.70/M in · $2.10/M out): Phase 1's
